@@ -8,6 +8,7 @@ node_modules
 coverage
 
 # builds
+.config-build-*/
 dist
 build
 out/

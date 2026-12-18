@@ -1,7 +1,7 @@
 import { subscribe } from '@parcel/watcher'
 import { rocketAssemble } from 'config-rocket'
 import { join } from 'pathe'
-import { prepareDirectory } from './fs'
+import { buildDirectory } from './fs'
 import { logger } from './logger'
 
 export interface StartDevelopmentCycleOptions {
@@ -35,13 +35,18 @@ export async function startDevelopmentCycle(options: StartDevelopmentCycleOption
 
   let initial = true
   const assemble = serializeBuilds(async () => {
-    await prepareDirectory({ path: devDir, clean: initial || cleanOnReassemble })
+    const build = async (outDir: string) => {
+      await rocketAssemble({
+        frameDir: join(targetDevSubject, 'frame'),
+        fuelDir,
+        outDir,
+      })
+    }
+    if (initial || cleanOnReassemble)
+      await buildDirectory(devDir, build)
+    else
+      await build(devDir)
     initial = false
-    await rocketAssemble({
-      frameDir: join(targetDevSubject, 'frame'),
-      fuelDir,
-      outDir: devDir,
-    })
     logger.success('Assemble done successfully.')
   }, error => logger.error('Assembly failed', error))
 

@@ -1,16 +1,9 @@
 import { bundleConfigPack } from 'config-rocket'
 import { resolve } from 'pathe'
-import { prepareDirectory } from './helpers/fs'
+import { buildDirectory } from './helpers/fs'
+import { logger } from './helpers/logger'
 
-async function entry() {
-  const outDir = resolve(import.meta.dirname, '../dist')
-
-  // Clean old dist files
-  await prepareDirectory({
-    path: outDir,
-    clean: true,
-  })
-
+await buildDirectory(resolve(import.meta.dirname, '../dist'), async (outDir) => {
   // Add as much `bundleConfigPack` as you want here
 
   await bundleConfigPack({
@@ -33,5 +26,6 @@ async function entry() {
     outDir,
     outName: 'roo-shariqriazz-vertex-mcp',
   })
-}
-await entry()
+})
+
+logger.success('All bundles are ready in dist/')

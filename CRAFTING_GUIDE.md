@@ -27,6 +27,8 @@ Run `pnpm run dev` to assemble the selected target into `.config-dev/`. The watc
 
 ## Bundle for distribution:
 
+Clean development builds and distribution bundles use a temporary directory. A failed assembly leaves the previous successful output in place. A successful clean build removes stale files.
+
 Simply run `pnpm run bundle`,
 
 This will execute all `bundleConfigPack` in `src/bundle.ts` and output the result to `dist/` folder.
