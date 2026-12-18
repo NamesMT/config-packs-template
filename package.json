@@ -18,6 +18,9 @@
   "scripts": {
     "dev": "tsx --watch src/dev.ts",
     "bundle": "tsx src/bundle.ts",
+    "build": "pnpm run bundle",
+    "test": "vitest run",
+    "check": "pnpm run lint && pnpm run test:types && pnpm run test",
     "lint": "eslint .",
     "test:types": "tsc --noEmit",
     "release": "pnpm dlx changelogen@latest --release --push --publish",
@@ -25,24 +28,26 @@
     "prepublishOnly": "pnpm run build"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^4.13.2",
-    "@namesmt/utils": "^0.5.13",
-    "@parcel/watcher": "^2.5.1",
-    "@types/node": "^22.15.21",
-    "config-rocket": "^0.6.2",
+    "@antfu/eslint-config": "^4.19.0",
+    "@namesmt/utils": "^0.5.21",
+    "@parcel/watcher": "^2.6.0",
+    "@types/node": "^22.20.8",
+    "config-rocket": "^0.6.4",
     "consola": "^3.4.2",
-    "eslint": "^9.27.0",
-    "kontroll": "^1.0.5",
-    "lint-staged": "^16.0.0",
+    "eslint": "^9.39.5",
+    "lint-staged": "^16.4.0",
     "pathe": "^2.0.3",
-    "simple-git-hooks": "^2.13.0",
-    "std-env": "^3.9.0",
-    "tinyglobby": "^0.2.13",
-    "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "simple-git-hooks": "^2.14.0",
+    "std-env": "^3.10.0",
+    "tinyglobby": "^0.2.17",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   },
   "pnpm": {
     "overrides": {
+      "@vitest/eslint-plugin": "1.5.0",
+      "cross-spawn@7": "^7.1.2",
       "is-core-module": "npm:@nolyfill/is-core-module@^1.0.39"
     },
     "onlyBuiltDependencies": [

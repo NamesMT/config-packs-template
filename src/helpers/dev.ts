@@ -1,9 +1,8 @@
 import { subscribe } from '@parcel/watcher'
 import { rocketAssemble } from 'config-rocket'
-import { debounce, throttle } from 'kontroll'
 import { join } from 'pathe'
-import { logger } from '~/helpers/logger'
 import { prepareDirectory } from './fs'
+import { logger } from './logger'
 
 export interface StartDevelopmentCycleOptions {
   /**
@@ -34,63 +33,65 @@ export async function startDevelopmentCycle(options: StartDevelopmentCycleOption
     cleanOnReassemble,
   } = options
 
-  // Prepare dev dir
-  logger.start('Dev started, preparing dev dir...')
-  await prepareDirectory({
-    path: devDir,
-    clean: true,
-  })
+  let initial = true
+  const assemble = serializeBuilds(async () => {
+    await prepareDirectory({ path: devDir, clean: initial || cleanOnReassemble })
+    initial = false
+    await rocketAssemble({
+      frameDir: join(targetDevSubject, 'frame'),
+      fuelDir,
+      outDir: devDir,
+    })
+    logger.success('Assemble done successfully.')
+  }, error => logger.error('Assembly failed', error))
 
-  // Local assemble fn
-  let cancelCurrentPromise = () => { }
-  const assemble = async () => {
-    return await new Promise((resolve, reject) => {
-      cancelCurrentPromise = () => {
-        // eslint-disable-next-line prefer-promise-reject-errors
-        reject('cancelled')
-        cancelCurrentPromise = () => { }
-      }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const onChange = (error: Error | null) => {
+    if (error)
+      return logger.error('Watch failed', error)
 
-      rocketAssemble({
-        frameDir: join(targetDevSubject, 'frame'),
-        fuelDir,
-        outDir: devDir,
-      }).then(resolve)
-    }).catch((e) => {
-      if (e === 'cancelled')
-        return logger.debug('Assemble cancelled.')
-
-      throw e
-    }).then(() => { logger.success('Assemble done successfully.') })
+    clearTimeout(timer)
+    timer = setTimeout(assemble, 250)
   }
 
-  // Subcribe for troop folder changes and re-assemble
-  subscribe(targetDevSubject, (err, _events) => {
-    if (err)
-      throw err
+  const target = await subscribe(targetDevSubject, onChange)
+  try {
+    const fuel = await subscribe(fuelDir, onChange)
+    await assemble()
+    return async () => {
+      clearTimeout(timer)
+      await Promise.all([target.unsubscribe(), fuel.unsubscribe()])
+    }
+  }
+  catch (error) {
+    await target.unsubscribe()
+    throw error
+  }
+}
 
-    throttle(1000, () => logger.info('FS changes received, re-triggering "assemble"...'))
-    cancelCurrentPromise()
-    debounce(
-      1000,
-      async () => {
-        if (cleanOnReassemble) {
-          await prepareDirectory({
-            path: devDir,
-            clean: true,
-          })
+// A running assembly cannot be cancelled. Collapse edits during it into one follow-up.
+export function serializeBuilds(build: () => Promise<void>, onError: (error: unknown) => void) {
+  let running = false
+  let pending = false
+  return async () => {
+    pending = true
+    if (running)
+      return
+
+    running = true
+    try {
+      while (pending) {
+        pending = false
+        try {
+          await build()
         }
-        await assemble()
-      },
-      { key: 'assemble' },
-    )
-  })
-
-  // Initial assemble, using `debounce` wrapper here ensure that only one `assemble` event is running at a time, avoiding possible bugs.
-  logger.start('Initial assemble...')
-  debounce(
-    1000,
-    assemble,
-    { key: 'assemble', leading: true },
-  )
+        catch (error) {
+          onError(error)
+        }
+      }
+    }
+    finally {
+      running = false
+    }
+  }
 }

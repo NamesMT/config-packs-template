@@ -23,9 +23,7 @@ Some could provide their own assemble and bundle functions, this codebase is jus
 
 ## Live development:
 
-Simply run `pnpm run dev`,
-
-This will assemble the `targetDevSubject` at `.config-dev/` folder and watch for changes, triggering re-assembly as needed, you can open `.config-dev/` in another window to test the assembled config live!
+Run `pnpm run dev` to assemble the selected target into `.config-dev/`. The watcher monitors both the target and the shared fuel directory. Edits during an assembly trigger one follow-up build. After an error, fix the input and save to retry.
 
 ## Bundle for distribution:
 
