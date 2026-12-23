@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Archived.** This repo is no longer maintained, like [config-rocket](https://github.com/NamesMT/config-rocket) itself. Existing packs stay available.
+
 <div align="center">
 
 <h1>Config Packs</h1>
